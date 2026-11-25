@@ -15,6 +15,8 @@ export default function App() {
   const [theme, setTheme] = useState('dark')
   const [selectedUid, setSelectedUid] = useState(null)
   const [search, setSearch] = useState({ from: '', to: '', text: '' })
+  // Mobile only: whether the bottom sheet (service list) is expanded
+  const [sheetOpen, setSheetOpen] = useState(false)
 
   
   const trainsData = useTrains()
@@ -84,6 +86,12 @@ export default function App() {
     return true})
 
   
+  // Picking a service on mobile closes the sheet so the map and train card are visible
+  function handleSelectFromList(uid) {
+    setSelectedUid(uid)
+    setSheetOpen(false)
+  }
+
   function handleThemeToggle() {
     if (theme === 'dark') {
       setTheme('light')
@@ -104,7 +112,9 @@ export default function App() {
         <Sidebar
           trains={filtered}
           selectedUid={selectedUid}
-          onSelect={setSelectedUid}
+          onSelect={handleSelectFromList}
+          sheetOpen={sheetOpen}
+          onToggleSheet={() => setSheetOpen(!sheetOpen)}
           search={search}
           onSearchChange={setSearch}
           pinnedUids={pinnedUids}

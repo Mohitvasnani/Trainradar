@@ -44,3 +44,13 @@
 }
 
 .toast-close:hover { color: var(--text); }
+
+@media (max-width: 768px) {
+  .toasts {
+    top: 56px;
+    left: 8px;
+    right: 8px;
+  }
+
+  .toast { width: auto; }
+}

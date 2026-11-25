@@ -35,3 +35,25 @@
 }
 
 .search-clear-all:hover { color: var(--text); }
+
+@media (max-width: 768px) {
+  .search-panel {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* From and To share a row, the text filter takes the full width */
+  .search-input {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+    width: auto;
+    padding: 10px;
+    font-size: 16px; /* 16px stops iOS Safari zooming in on focus */
+  }
+
+  .search-input:nth-of-type(3) { flex-basis: 100%; }
+
+  .search-clear-all { padding: 6px 0; }
+}

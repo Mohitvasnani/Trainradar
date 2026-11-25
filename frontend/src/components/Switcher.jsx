@@ -6,7 +6,7 @@ export default function Switcher({ layer, onChange, layers }) {
       {Object.keys(layers).map(function(key) {
         let buttonClass   = 'layer-btn'
         if (key===layer){
-          buttonClass += ' isactive'}
+          buttonClass += ' is-active'}
         
         return (
           <button 

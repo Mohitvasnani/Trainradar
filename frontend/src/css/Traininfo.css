@@ -78,3 +78,26 @@
 }
 .info-loading { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
  
+
+
+/* Mobile: full-width card sitting just above the collapsed sheet */
+@media (max-width: 768px) {
+  .train-info {
+    left: 8px;
+    right: 8px;
+    bottom: calc(76px + 28px + env(safe-area-inset-bottom));
+    width: auto;
+    max-height: 38dvh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 12px 40px 12px 14px;
+  }
+
+  .info-close {
+    top: 4px;
+    right: 4px;
+    width: 40px;
+    height: 40px;
+    font-size: 24px;
+  }
+}

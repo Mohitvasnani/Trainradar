@@ -23,21 +23,19 @@
 .muted { color: var(--muted); }
 
 @media (max-width: 768px) {
+  /* The map fills the screen; the sidebar floats over it as a bottom sheet */
   .body {
+    position: relative;
     flex-direction: column;
+    overflow: hidden;
   }
 
   .map-wrap {
-    flex: none;
-    height: 55vh;
+    flex: 1;
+    height: auto;
   }
 
-  .sidebar {
-    width: 100%;
-    min-width: 0;
-    border-right: none;
-    border-top: 1px solid var(--border);
-    flex: 1;
-  }
+  /* Keep Leaflet attribution and zoom buttons clear of the collapsed sheet */
+  .leaflet-bottom { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .leaflet-control-zoom a { width: 36px; height: 36px; line-height: 36px; }
 }
- 

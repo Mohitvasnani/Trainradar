@@ -2,12 +2,21 @@ import ServiceRow from './ServiceRow'
 import SearchBox from './SearchBox'
 import '../css/Sidebar.css'
 
-export default function Sidebar({ trains, selectedUid, onSelect, search, onSearchChange, onTogglePin, pinnedUids }) {
+export default function Sidebar({ trains, selectedUid, onSelect, search, onSearchChange, onTogglePin, pinnedUids, sheetOpen, onToggleSheet }) {
   const hasSearch = search.from || search.to || search.text
 
   return (
-    <aside className="sidebar">
-      <h2 className="sidebar-title">Active services</h2>
+    <aside className={sheetOpen ? 'sidebar is-open' : 'sidebar'}>
+      <button
+        className="sheet-handle"
+        onClick={onToggleSheet}
+        aria-expanded={!!sheetOpen}
+        aria-label={sheetOpen ? 'Hide services list' : 'Show services list'}>
+        <span className="sheet-grip" />
+      </button>
+      <h2 className="sidebar-title">
+        Active services <span className="sidebar-count">{trains.length}</span>
+      </h2>
       <SearchBox
         from={search.from}
         to={search.to}

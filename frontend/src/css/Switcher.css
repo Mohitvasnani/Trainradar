@@ -28,3 +28,14 @@
   background: var(--accent);
   color: #fff;
 }
+
+@media (max-width: 768px) {
+  .layer-switcher {
+    top: 8px;
+    right: 8px;
+    max-width: calc(100% - 64px); /* leave room for the zoom buttons */
+    overflow-x: auto;
+  }
+
+  .layer-btn { padding: 8px 10px; white-space: nowrap; }
+}

@@ -68,3 +68,8 @@
 .pin-btn:hover { color: var(--muted); }
 .pin-btn.is-pinned { color: var(--late); }
 .service-row.is-selected .pin-btn.is-pinned { color: #ffd579; }
+
+@media (max-width: 768px) {
+  .service-row { padding: 12px 16px; }
+  .pin-btn { font-size: 20px; padding: 4px 6px; margin: -4px -6px; }
+}
