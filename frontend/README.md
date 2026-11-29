@@ -39,6 +39,7 @@ needs an API key, read from `VITE_CARTO_KEY`.
   CSS variables do not resolve inside Leaflet path options.
 - Markers are moved by `lib/motion.js` with `setLatLng`, not through React
   state. Leg geometry comes from `/api/leg/<a>/<b>`, fetched once per leg.
+- Opening a train replays its route (`ZoomToTrain.jsx`).
 
 ## Scripts
 
