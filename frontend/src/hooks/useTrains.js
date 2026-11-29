@@ -12,7 +12,10 @@ export function useTrains(intervalMs = 60000) {
     async function getTrains() {
       try {
         const result = await fetchTrains()
-        setTrains(result.trains)
+        // receivedAt lets the map animate from this moment. Stale data gets
+        // none, so those trains stay still
+        const receivedAt = result.stale === true ? null : performance.now()
+        setTrains(result.trains.map(train => ({ ...train, receivedAt })))
         setCoverage(result.coverage ?? [])
         setUpdatedAt(new Date())
         setError(null)
