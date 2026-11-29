@@ -103,6 +103,7 @@ export default function App() {
         theme={theme}
         selectedTrain={selectedTrain}
         journey={journey}
+        journeyLoading={loading}
         onSelect={select}
         savedJourneys={journeys}
         follow={follow}
