@@ -20,16 +20,36 @@ Geometry is precomputed nationally from OpenStreetMap and committed as
 
 | | |
 |---|---|
-| Station pairs from the national timetable | 4,962 |
-| Pairs with plausible routed geometry | 4,768 (96.1%) |
+| Station pairs from the national timetable | 4,972 |
+| Pairs with routed geometry | 4,863 (97.8%) |
+| Saved routes that double back on themselves | 0 |
 | Rail graph | 471,278 nodes, 954,614 edges |
-| Route cache | 6.17 MB, simplified at 5 m |
+| Route cache | 6.48 MB, simplified at 5 m |
 
 Weighted by how often each pair actually runs in the timetable rather than
-counting pairs equally, coverage is 95.9%.
+counting pairs equally, coverage is 98.8%.
 
 A leg with no usable geometry is not dropped. The train is still shown, marked
 as approximate, with no track line drawn.
+
+## How a leg is routed
+
+`app/route_leg.py` runs an A* search over the rail graph that refuses any turn
+over 60 degrees, so a route cannot reverse at a junction. Every track node
+within 300 m of a station is a candidate end point (600 m only where a station
+has no track within 300 m). A route much longer than the straight line between
+its stations is rejected.
+
+A route with no reversal can still follow the wrong line where two lines join
+the same pair of stations. Routing through the junctions listed in the
+timetable is the planned fix.
+
+## Map interface
+
+Dark and light themes, a collapsible train list, a train panel with calling
+points and progress that can be minimised to a pill, lateness colours on
+markers, delayed and operator filters, "A to B" search (Ctrl K), follow mode,
+and up to five saved trains kept in the browser.
 
 ## Requirements
 
@@ -81,7 +101,8 @@ Copy `.env.example` to `.env`:
 
     VITE_API_BASE=http://127.0.0.1:5000
 
-Basemap tiles are CARTO Positron and Dark Matter, served without a key.
+Basemap tiles are CARTO Positron and Dark Matter. CARTO needs an API key on
+these tiles; the app reads it from `VITE_CARTO_KEY`.
 
     npm run dev
 
@@ -139,9 +160,11 @@ From `backend/scripts/`:
 
 `build_adjacency.py` streams the SCHEDULE extract (3.6 GB, never loaded whole)
 and records consecutive calling points as station pairs.
-`filter_adjacency.py` drops junction codes and splits resolved from
-unresolved. `diagnose_routing.py` routes every pair and buckets the results.
-`warm_route_cache.py` writes `backend/data/route_cache.json`.
+`filter_adjacency.py` drops junction codes, merges South Parkway's second code
+(`ALE`) into `LPY`, and splits resolved from unresolved. `diagnose_routing.py` routes every pair and buckets the results.
+`warm_route_cache.py` writes `backend/data/route_cache.json`. It keeps saved
+routes that do not double back and routes the rest; use `--fresh` to reroute
+everything, for example after rebuilding the graph.
 
 `split_no_path.py`, `casualty_ratios.py` and `stitch_report.py` are analysis
 scripts for the legs that fail.
@@ -164,7 +187,8 @@ From `backend/`:
     pytest testing_suite
 
 Unit tests for the estimation pipeline: schedule parsing, leg selection,
-position interpolation, geometry helpers, and route plausibility. Tests use
+position interpolation, geometry helpers, route plausibility, and the no
+double back routing rule. Tests use
 fixture data and don't hit the live API, so no token is needed. CI runs the
 same command on every push.
 
@@ -190,7 +214,8 @@ dissertation are in `evaluation/results/`:
 
 Since the harness samples whatever is running at the time, a fresh run won't
 reproduce these rows exactly. The included CSVs are the data behind the
-figures and statistics in Chapter 5.
+figures and statistics in Chapter 5. They were collected before the routing
+changes of November 2026.
 
 ## Deployment
 
@@ -236,6 +261,7 @@ Frontend on Vercel with root directory `frontend`. Set `VITE_API_BASE` before th
         api/                 Backend client
         components/          Map, sidebar, search, train detail panel
         hooks/               Data fetching and selection state
+        lib/                 Lateness status, colours and train filtering
         css/                 Per-component styles
 
 `dev_diagnostics/` holds scripts written during development to render single
@@ -272,7 +298,7 @@ Libraries: OSMnx, NetworkX, Shapely, GeoPy, SciPy, Flask, React, Leaflet.
   first request after a quiet period can take up to a minute to return.
 - Positions are estimates derived from schedule data, not observations. Error
   correlates more strongly with leg duration than with lateness.
-- 96% of station pairs have routed track geometry. The rest are shown as
+- 98% of station pairs have routed track geometry. The rest are shown as
   approximate, positioned between their two stations with no track line drawn,
   rather than hidden from the map.
 - Which trains appear is set by the station departure boards polled, not by
