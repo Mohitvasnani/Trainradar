@@ -1,41 +1,103 @@
+.app button,
+.app input,
+.app select { font: inherit; }
 
- 
-.body {
-  flex: 1;
-  display: flex;
-  min-height: 0;
+.app button { cursor: pointer; }
+
+.app :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
- 
+
 .map-wrap {
-  flex: 1;
-  position: relative;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
 }
- 
+
 .map {
   position: absolute;
   inset: 0;
+  background: var(--bg);
 }
- 
 
-.ontime { color: var(--ontime); }
-.late { color: var(--late); }
-.muted { color: var(--muted); }
+/* Shared floating surface */
+.glass {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.icon-btn:hover { background: var(--panel-hover); color: var(--text); }
+.icon-btn.is-saved { color: var(--late); }
+
+.pill {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.pill-ontime { background: var(--accent-soft); color: var(--accent-text); }
+.pill-late { background: var(--late-soft); color: var(--late); }
+.pill-severe { background: var(--severe-soft); color: var(--severe); }
+.pill-none { background: var(--field); color: var(--muted); }
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+/* Leaflet controls, themed. Zoom sits above the attribution. */
+.app .leaflet-bar { border: 1px solid var(--border); box-shadow: var(--shadow); }
+.app .leaflet-bar a {
+  width: 40px;
+  height: 40px;
+  line-height: 40px;
+  background: var(--panel-solid);
+  color: var(--text);
+  border-bottom-color: var(--border);
+}
+.app .leaflet-bar a:hover { background: var(--panel-solid); color: var(--accent-text); }
+.app .leaflet-control-attribution { background: var(--panel); color: var(--muted); }
+.app .leaflet-control-attribution a { color: var(--muted); }
+.app .leaflet-tooltip {
+  background: var(--panel-solid);
+  border-color: var(--accent-line);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+.app .leaflet-tooltip::before { display: none; }
+.app .leaflet-popup-content-wrapper,
+.app .leaflet-popup-tip { background: var(--panel-solid); color: var(--text); }
+
+/* Keep the controls clear of the right-hand train panel */
+.app.has-selection .leaflet-right { right: 416px; }
 
 @media (max-width: 768px) {
-  /* The map fills the screen; the sidebar floats over it as a bottom sheet */
-  .body {
-    position: relative;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  .map-wrap {
-    flex: 1;
-    height: auto;
-  }
-
-  /* Keep Leaflet attribution and zoom buttons clear of the collapsed sheet */
-  .leaflet-bottom { bottom: calc(76px + env(safe-area-inset-bottom)); }
-  .leaflet-control-zoom a { width: 36px; height: 36px; line-height: 36px; }
+  .app.has-selection .leaflet-right { right: 0; }
+  .app .leaflet-bottom { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .app.has-selection .leaflet-bottom { bottom: 58dvh; }
+  .app.has-selection .leaflet-control-zoom { display: none; }
 }
