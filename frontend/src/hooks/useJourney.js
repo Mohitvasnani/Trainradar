@@ -2,69 +2,43 @@ import { useState, useEffect } from 'react'
 import { API_BASE } from '../api/base'
 
 export function useJourney(train) {
-  const [journey, setJourney] = useState(null)
-  const [loading, setLoading] = useState(false)
+  // What came back for the last request, tagged with the train it was for
+  const [result, setResult] = useState({ key: null, journey: null })
 
-  useEffect(function() {
-    
-    if (!train) {
-      setJourney(null)
-      setLoading(false)
-      return
-    }
+  const uid = train?.uid
+  const runDate = train?.runDate
+  // Changes on every poll, so passed stops keep up with the train
+  const estimatedAt = train?.estimatedAt
+  const key = uid && runDate ? `${uid}/${runDate}` : null
 
-    
-    const uid = train.uid
-    const runDate = train.runDate
-    
-    
-    if (!uid || !runDate) {
-      setJourney(null)
-      setLoading(false)
-      return
-    }
+  useEffect(function () {
+    if (!key) return
 
     let isCancelled = false
-    
-    
-    setLoading(true)
 
-
-       const url = API_BASE + '/api/journey/' + uid + '/' + runDate
-
-    
-    fetch(url)
-      .then(function(response) {
-        
-        if (response.ok) {
-          return response.json()
-        } else {
-          throw new Error('Failed to fetch journey')
-        }
+    fetch(`${API_BASE}/api/journey/${key}`)
+      .then(function (response) {
+        if (!response.ok) throw new Error('Failed to fetch journey')
+        return response.json()
       })
-      .then(function(data) {
-        
+      .then(function (data) {
+        if (!isCancelled) setResult({ key, journey: data })
+      })
+      .catch(function () {
+        // Keep the last good copy of this train if a refresh fails
         if (!isCancelled) {
-          setJourney(data)
-        }
-      })
-      .catch(function(error) {
-       
-        if (!isCancelled) {
-          setJourney(null)
-        }
-      })
-      .finally(function() {        
-        if (!isCancelled) {
-          setLoading(false)
+          setResult(prev => (prev.key === key ? prev : { key, journey: null }))
         }
       })
 
-    
     return function cleanup() {
       isCancelled = true
     }
-  }, [train?.uid, train?.runDate])
+  }, [key, estimatedAt])
 
-  return { journey, loading }
+  const isCurrent = key !== null && result.key === key
+  return {
+    journey: isCurrent ? result.journey : null,
+    loading: key !== null && !isCurrent,
+  }
 }
