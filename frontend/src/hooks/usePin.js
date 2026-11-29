@@ -1,10 +1,21 @@
 import { useState, useEffect, useRef } from 'react'
 import { API_BASE } from '../api/base'
 
-const MAX_PINNED = 2
+// Each saved train costs one journey request per refresh, so keep this small
+const MAX_PINNED = 5
+const STORAGE_KEY = 'trainradar.saved'
+
+function readSaved() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
+    return Array.isArray(saved) ? saved.slice(-MAX_PINNED) : []
+  } catch {
+    return []
+  }
+}
 
 export function usePin(trains, intervalMs = 60000) {
-  const [pinnedUids, setPinnedUids] = useState([])
+  const [pinnedUids, setPinnedUids] = useState(readSaved)
   const [journeys, setJourneys] = useState({})
   const [notifications, setNotifications] = useState([])
   const previousJourneys = useRef({})
@@ -17,7 +28,7 @@ export function usePin(trains, intervalMs = 60000) {
         })
       }
       if (currentPins.length >= MAX_PINNED) {
-        return [currentPins[1], uid]
+        return [...currentPins.slice(1), uid]
       }
       return [...currentPins, uid]
     })
@@ -30,6 +41,20 @@ export function usePin(trains, intervalMs = 60000) {
       })
     })
   }
+
+  useEffect(function () {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(pinnedUids))
+    } catch {
+      // Storage can be blocked; saving then lasts for this visit only
+    }
+  }, [pinnedUids])
+
+  // Which saved trains are currently running. Saved trains load from storage
+  // before the first /api/trains reply, so the effect must rerun when it lands.
+  const runningKey = pinnedUids
+    .map(uid => uid + ':' + (trains.find(t => t.uid === uid)?.runDate ?? ''))
+    .join(',')
 
   useEffect(function () {
     if (pinnedUids.length === 0) {
@@ -110,7 +135,7 @@ export function usePin(trains, intervalMs = 60000) {
       isCancelled = true
       clearInterval(intervalId)
     }
-  }, [pinnedUids.join(','), intervalMs])
+  }, [runningKey, intervalMs])
 
   return {
     pinnedUids,
