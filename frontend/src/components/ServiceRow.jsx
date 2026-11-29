@@ -1,72 +1,39 @@
+import Icon from './Icon'
+import { latenessInfo, operatorColour } from '../lib/status'
 import '../css/Servicerow.css'
 
 export default function ServiceRow({ train, selected, onSelect, pinned, onTogglePin }) {
-  const late = train.latenessMinutes
-  const isLiveTrain = train.lat != null
-  
-  
-  let hasNextStation = false
-  if (train.legTo && train.legTo !== train.destination) {
-    hasNextStation = true
-  }
-
-  
-  let statusText
-  let statusClass
-  
-  if (!isLiveTrain) {
-    statusText = 'no live data'
-    statusClass = 'muted'
-  } else if (late > 0) {
-    statusText = '+' + late + ' min'
-    statusClass = 'late'
-  } else if (late < 0) {
-    statusText = late + ' min early'
-    statusClass = 'ontime'
-  } else {
-    statusText = 'on time'
-    statusClass = 'ontime'
-  }
-
+  const isLive = train.lat != null
+  const status = isLive ? latenessInfo(train.latenessMinutes) : { key: 'none', label: 'No live data' }
+  const name = train.headcode || train.uid
+  const hasNext = train.legTo && train.legTo !== train.destination
 
   let rowClass = 'service-row'
-  if (selected) {
-    rowClass += ' is-selected'
-  }
-  if (!isLiveTrain) {
-    rowClass += ' is-stale'
-  }
+  if (selected) rowClass += ' is-selected'
+  if (!isLive) rowClass += ' is-stale'
 
   return (
-    <div
-      className={rowClass}
-      onClick={( )=>onSelect(train.uid)}
-      role="button"
-      tabIndex={0}>
-      <div className="row-top">
-        <span className="headcode">{train.headcode || train.uid}</span>
-        <span className="row-right">
-          <span className={statusClass}>{statusText}</span>
-          <button
-            className={pinned ? 'pin-btn is-pinned' : 'pin-btn'}
-            onClick={function(e) {
-              e.stopPropagation()
-              onTogglePin(train.uid)
-            }}
-            aria-label={pinned ? 'Unpin train' : 'Pin train'}
-          >
-            ★
-          </button>
+    <div className={rowClass}>
+      <button type="button" className="row-main" onClick={() => onSelect(train.uid)} aria-current={selected || undefined}>
+        <span className="row-top">
+          <span className="headcode">{name}</span>
+          <span className={`pill pill-${status.key}`}>{status.label}</span>
         </span>
-      </div>
-
-      <div className="row-route">
-        {train.origin} → {train.destination}
-      </div>
-
-      <div className="row-sub">
-        {train.operator}
-        {hasNextStation && ' → next ' + train.legTo}
-      </div>
+        <span className="row-route">{train.origin} → {train.destination}</span>
+        <span className="row-sub">
+          <span className="dot" style={{ background: operatorColour(train.operator) }} />
+          <span>{train.operator}{hasNext && ` · next ${train.legTo}`}</span>
+        </span>
+      </button>
+      <button
+        type="button"
+        className={pinned ? 'icon-btn row-save is-saved' : 'icon-btn row-save'}
+        onClick={() => onTogglePin(train.uid)}
+        aria-pressed={pinned}
+        aria-label={pinned ? `Remove ${name} from saved` : `Save ${name}`}
+      >
+        <Icon name="star" size={16} filled={pinned} />
+      </button>
     </div>
-  )}
+  )
+}

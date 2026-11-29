@@ -1,75 +1,40 @@
-.service-row {
-  display: block;
-  width: 100%;
-  padding: 11px 16px;
-  cursor: pointer;
-  border-bottom: 1px solid var(--border);
-  box-sizing: border-box;
-}
-
-.service-row:hover { background: var(--panel-hover); }
-
-.service-row.is-selected {
-  background: var(--accent);
-  color: #fff;
-}
-
-.service-row.is-selected .row-sub,
-.service-row.is-selected .muted,
-.service-row.is-selected .ontime,
-.service-row.is-selected .late { color: rgba(255, 255, 255, 0.8); }
-
+.service-row { position: relative; margin-bottom: 4px; }
 .service-row.is-stale { opacity: 0.55; }
 
-.row-top {
+.row-main {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12px;
-  margin-bottom: 3px;
-  gap: 8px;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 11px 46px 11px 12px;
+  text-align: left;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 12px;
 }
 
-.headcode {
-  font-weight: 600;
-  letter-spacing: 0.03em;
+.row-main:hover { background: var(--panel-hover); }
+
+.service-row.is-selected .row-main {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
 }
 
-.row-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.row-route {
-  font-size: 14px;
-  line-height: 1.35;
-  overflow-wrap: break-word;
-}
+.row-top { display: flex; align-items: center; gap: 8px; }
+.headcode { font-family: var(--mono); font-size: 13px; font-weight: 600; }
+.row-route { font-size: 14.5px; font-weight: 500; overflow-wrap: anywhere; }
 
 .row-sub {
-  font-size: 12px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12.5px;
   color: var(--muted);
-  margin-top: 3px;
-  overflow-wrap: break-word;
 }
 
-.pin-btn {
-  border: none;
-  background: none;
-  cursor: pointer;
-  color: var(--border);
-  font-size: 14px;
-  padding: 0;
-  line-height: 1;
-}
-
-.pin-btn:hover { color: var(--muted); }
-.pin-btn.is-pinned { color: var(--late); }
-.service-row.is-selected .pin-btn.is-pinned { color: #ffd579; }
+.row-save { position: absolute; top: 6px; right: 6px; }
 
 @media (max-width: 768px) {
-  .service-row { padding: 12px 16px; }
-  .pin-btn { font-size: 20px; padding: 4px 6px; margin: -4px -6px; }
+  .row-save { width: 44px; height: 44px; }
 }
