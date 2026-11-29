@@ -1,14 +1,16 @@
-import { MapContainer, TileLayer, CircleMarker, Marker, Popup, Polyline, Tooltip, ZoomControl } from 'react-leaflet'
+import { MapContainer, TileLayer, CircleMarker, Marker, Popup, Polyline, ZoomControl } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import '../css/Terminus.css'
 
 import ZoomToTrain from './ZoomToTrain'
 import InView from './InView'
+import TrainMarker from './TrainMarker'
+import { useLegTracks, legKey } from '../hooks/useLegTracks'
 import { useAllLegs } from '../hooks/allLegs'
 import Legend from "./Legend";
 import { LAYERS } from '../basemaps'
-import { MAP_COLOURS, latenessInfo } from '../lib/status'
+import { MAP_COLOURS } from '../lib/status'
 
 function fmt(iso) {
   if (!iso) return '—'
@@ -47,6 +49,7 @@ export default function MapView({
   const tiles = LAYERS[theme]
   const colours = MAP_COLOURS[theme]
   const all = useAllLegs()
+  const tracks = useLegTracks(trains)
 
   return (
     <div className="map-wrap">
@@ -69,7 +72,12 @@ export default function MapView({
           />
         ))}
 
-        <ZoomToTrain train={selectedTrain} follow={follow} onStopFollow={onStopFollow} />
+        <ZoomToTrain
+          train={selectedTrain}
+          track={selectedTrain && tracks.get(legKey(selectedTrain))}
+          follow={follow}
+          onStopFollow={onStopFollow}
+        />
         <InView trains={trains} onChange={onInViewChange} />
 
         {journey && journey.legs.map((leg, i) => {
@@ -163,47 +171,16 @@ export default function MapView({
           )
         })}
 
-        {trains.map(train => {
-          const isSelected = train.uid === selectedTrain?.uid
-          const status = latenessInfo(train.latenessMinutes)
-          const colour = colours[status.key]
-
-          // Hollow means no report, dashed means the track position is approximate
-          let fillOpacity = status.key === 'none' ? 0.15 : 0.95
-          if (train.isApproximate) fillOpacity = 0
-
-          return [
-            isSelected && (
-              <CircleMarker
-                key={train.uid + '-halo'}
-                center={[train.lat, train.lon]}
-                radius={16}
-                interactive={false}
-                pathOptions={{ stroke: false, fillColor: colours.accent, fillOpacity: 0.22 }}
-              />
-            ),
-            <CircleMarker
-              // Leaflet only reads Tooltip "permanent" on creation, so remount on select
-              key={train.uid + (isSelected ? '-selected' : '')}
-              center={[train.lat, train.lon]}
-              radius={isSelected ? 9 : 6}
-              eventHandlers={{ click: () => onSelect(train.uid) }}
-              pathOptions={{
-                color: isSelected
-                  ? colours.accent
-                  : (status.key === 'none' || train.isApproximate ? colour : colours.ring),
-                fillColor: colour,
-                fillOpacity,
-                dashArray: train.isApproximate ? '3 3' : null,
-                weight: isSelected ? 3 : 1.5,
-              }}
-            >
-              <Tooltip direction="top" offset={[0, -10]} permanent={isSelected}>
-                {train.headcode || train.uid} · {status.label}
-              </Tooltip>
-            </CircleMarker>,
-          ]
-        })}
+        {trains.map(train => (
+          <TrainMarker
+            key={train.uid}
+            train={train}
+            track={tracks.get(legKey(train))}
+            selected={train.uid === selectedTrain?.uid}
+            colours={colours}
+            onSelect={onSelect}
+          />
+        ))}
       </MapContainer>
       <Legend colours={colours} />
     </div>
