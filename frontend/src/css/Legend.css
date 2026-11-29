@@ -1,57 +1,41 @@
 .legend {
+  box-sizing: border-box;
   position: absolute;
-  bottom: 24px;
-  left: 12px;
+  left: 372px;
+  bottom: 16px;
   z-index: 1000;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px 12px;
-  font-size: 12px;
-  box-shadow: 0 2px 8px var(--shadow);
-}
-
-.legend-row {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 5px;
-}
-
-.legend-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  display: inline-block;
-  flex-shrink: 0;
-}
-
-.legend-hollow {
-  background: none;
-  border: 2px solid;
-}
-
-.legend-line {
-  width: 18px;
-  height: 3px;
-  display: inline-block;
-  flex-shrink: 0;
-}
-
-.legend-dashed {
-  background: repeating-linear-gradient(90deg, var(--muted) 0 5px, transparent 5px 9px);
-}
-
-.legend-note {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  max-width: calc(100% - 372px - 260px);
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 10px;
+  list-style: none;
+  font-size: 12px;
   color: var(--muted);
-  font-size: 11px;
-  max-width: 150px;
-  line-height: 1.4;
 }
 
-@media (max-width: 768px) {
+.app.has-selection .legend { max-width: calc(100% - 372px - 476px); }
+.legend li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.key { display: inline-block; flex-shrink: 0; box-sizing: border-box; }
+.key-dot,
+.key-hollow,
+.key-dashed-dot { width: 10px; height: 10px; border-radius: 50%; }
+.key-dot { background: currentColor; }
+.key-hollow { border: 2px solid currentColor; }
+.key-dashed-dot { border: 2px dashed currentColor; }
+.key-line { width: 16px; height: 3px; border-radius: 2px; background: currentColor; }
+.key-dashed-line { width: 16px; border-top: 3px dotted currentColor; }
+
+/* Not enough room beside both panels on narrower screens */
+.app.list-collapsed .legend { left: 16px; max-width: calc(100% - 16px - 260px); }
+.app.list-collapsed.has-selection .legend { max-width: calc(100% - 16px - 476px); }
+
+@media (max-width: 1180px) {
+  .app.has-selection .legend { display: none; }
+}
+
+@media (max-width: 900px) {
   .legend { display: none; }
 }

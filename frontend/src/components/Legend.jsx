@@ -1,33 +1,25 @@
 import '../css/Legend.css'
 
-export default function Legend() {
+export default function Legend({ colours }) {
+  const items = [
+    ['dot', colours.ontime, 'On time'],
+    ['dot', colours.late, 'Late'],
+    ['dot', colours.severe, '10+ min'],
+    ['hollow', colours.none, 'No report'],
+    ['dashed-dot', colours.none, 'Approximate'],
+    ['line', colours.accent, 'Travelled'],
+    ['dashed-line', colours.ahead, 'Ahead'],
+    ['line', colours.saved, 'Saved route'],
+  ]
+
   return (
-    <div className="legend">
-      <div className="legend-row">
-        <span className="legend-dot" style={{ background: '#4da3ff' }} />
-        Selected train
-      </div>
-      <div className="legend-row">
-        <span className="legend-dot" style={{ background: '#9a9aa0' }} />
-        Other trains
-      </div>
-      <div className="legend-row">
-        <span className="legend-dot" style={{ background: '#e0a030' }} />
-        Pinned route
-      </div>
-      <div className="legend-row">
-        <span className="legend-line" style={{ background: '#4caf7d' }} />
-        Track travelled
-      </div>
-      <div className="legend-row">
-        <span className="legend-line legend-dashed" />
-        Track ahead
-      </div>
-      <div className="legend-row">
-        <span className="legend-dot legend-hollow" style={{ borderColor: '#b3372a' }} />
-        Stop not served
-      </div>
-      <div className="legend-note">Positions are estimated from schedule data</div>
-    </div>
+    <ul className="legend glass" aria-label="Map key">
+      {items.map(([shape, colour, label]) => (
+        <li key={label}>
+          <span className={`key key-${shape}`} style={{ color: colour }} />
+          {label}
+        </li>
+      ))}
+    </ul>
   )
 }
