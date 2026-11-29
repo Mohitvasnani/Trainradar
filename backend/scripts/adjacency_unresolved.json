@@ -125,11 +125,6 @@
     "count": 2347
   },
   {
-    "crs_a": "ALE",
-    "crs_b": "LIV",
-    "count": 2266
-  },
-  {
     "crs_a": "AML",
     "crs_b": "PDX",
     "count": 2214
@@ -168,11 +163,6 @@
     "crs_a": "LVL",
     "crs_b": "MRF",
     "count": 1717
-  },
-  {
-    "crs_a": "ALE",
-    "crs_b": "RUN",
-    "count": 1655
   },
   {
     "crs_a": "RDZ",
@@ -410,11 +400,6 @@
     "count": 477
   },
   {
-    "crs_a": "ALE",
-    "crs_b": "WID",
-    "count": 412
-  },
-  {
     "crs_a": "CMS",
     "crs_b": "SSD",
     "count": 350
@@ -495,11 +480,6 @@
     "count": 300
   },
   {
-    "crs_a": "ALE",
-    "crs_b": "WAC",
-    "count": 268
-  },
-  {
     "crs_a": "HMA",
     "crs_b": "MMS",
     "count": 263
@@ -545,11 +525,6 @@
     "count": 237
   },
   {
-    "crs_a": "ALE",
-    "crs_b": "WSA",
-    "count": 233
-  },
-  {
     "crs_a": "OKE",
     "crs_b": "OKI",
     "count": 233
@@ -580,24 +555,9 @@
     "count": 221
   },
   {
-    "crs_a": "ALE",
-    "crs_b": "MSH",
-    "count": 205
-  },
-  {
     "crs_a": "EXG",
     "crs_b": "GCL",
     "count": 176
-  },
-  {
-    "crs_a": "ALE",
-    "crs_b": "HNX",
-    "count": 173
-  },
-  {
-    "crs_a": "ALE",
-    "crs_b": "WAW",
-    "count": 162
   },
   {
     "crs_a": "BBZ",
@@ -623,11 +583,6 @@
     "crs_a": "EBF",
     "crs_b": "FAV",
     "count": 100
-  },
-  {
-    "crs_a": "ALE",
-    "crs_b": "HGN",
-    "count": 92
   },
   {
     "crs_a": "TAH",
@@ -773,16 +728,6 @@
     "crs_a": "BXS",
     "crs_b": "EBF",
     "count": 6
-  },
-  {
-    "crs_a": "ALE",
-    "crs_b": "EDG",
-    "count": 4
-  },
-  {
-    "crs_a": "ALE",
-    "crs_b": "CRE",
-    "count": 4
   },
   {
     "crs_a": "TAH",
