@@ -9,6 +9,10 @@ the Liverpool-Leeds corridor graph, route geometry is precomputed to disk
 instead of routed at request time, and the app is deployed. The Network Rail
 STOMP migration and the shared state store are still ahead.
 
+Update, 29 November 2026: the order has changed. Loading the static SCHEDULE
+feed into a database comes before any live STOMP feed, so the "suggested first
+milestone" at the end of this note is no longer the next step.
+
 ## Why the current architecture can't just be pointed at a bigger bounding box
 
 The dissertation build is a **pull, single-process, in-memory** design:
