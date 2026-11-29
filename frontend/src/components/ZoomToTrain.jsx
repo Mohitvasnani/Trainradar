@@ -1,7 +1,9 @@
 import { useEffect } from 'react'
 import { useMap, useMapEvents } from 'react-leaflet'
+import { positionAt } from '../lib/motion'
 
 const ZOOM = 14
+const FOLLOW_MS = 1000
 
 // On phones the train sheet covers the lower half, so aim above the middle
 function centreFor(map, latlng, zoom) {
@@ -10,11 +12,9 @@ function centreFor(map, latlng, zoom) {
   return map.unproject(shifted, zoom)
 }
 
-export default function ZoomToTrain({ train, follow, onStopFollow }) {
+export default function ZoomToTrain({ train, track, follow, onStopFollow }) {
   const map = useMap()
   const uid = train?.uid
-  const lat = train?.lat
-  const lon = train?.lon
 
   // Dragging the map means the user wants to look elsewhere
   useMapEvents({ dragstart: () => onStopFollow() })
@@ -25,11 +25,16 @@ export default function ZoomToTrain({ train, follow, onStopFollow }) {
     // Only when the selection changes, not on every position update
   }, [uid]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Pan once a second, taking a second, so the map glides with the marker.
+  // Not every frame: each pan also recounts the trains in view
   useEffect(() => {
-    if (!follow || lat == null) return
-    const zoom = map.getZoom()
-    map.panTo(centreFor(map, [lat, lon], zoom))
-  }, [follow, lat, lon, map])
+    if (!follow || !train || train.lat == null) return
+    const timer = setInterval(() => {
+      const position = positionAt(train, track, performance.now())
+      map.panTo(centreFor(map, position, map.getZoom()), { duration: 1, easeLinearity: 1 })
+    }, FOLLOW_MS)
+    return () => clearInterval(timer)
+  }, [follow, train, track, map])
 
   return null
 }
