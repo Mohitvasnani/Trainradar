@@ -43,7 +43,7 @@ function getStopPosition(journey, crs) {
 }
 
 export default function MapView({
-  trains, theme, selectedTrain, journey, onSelect, savedJourneys,
+  trains, theme, selectedTrain, journey, journeyLoading, onSelect, savedJourneys,
   follow, onStopFollow, onInViewChange,
 }) {
   const tiles = LAYERS[theme]
@@ -75,6 +75,8 @@ export default function MapView({
         <ZoomToTrain
           train={selectedTrain}
           track={selectedTrain && tracks.get(legKey(selectedTrain))}
+          journey={journey}
+          loading={journeyLoading}
           follow={follow}
           onStopFollow={onStopFollow}
         />
