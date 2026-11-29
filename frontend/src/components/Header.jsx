@@ -1,26 +1,46 @@
+import Icon from './Icon'
 import '../css/Header.css'
 
-export default function Header({ theme, 
-  onToggleTheme, 
-  updatedAt, 
-  error, stale }) {
-  let statusDef='loading'
-  let statusLevel ='status'
+const BOARD_NAMES = { MAN: 'Manchester' }
 
-  if (error) {statusDef =`Error: ${error}`
-    statusLevel='status status-error'
+export default function Header({ theme, onToggleTheme, coverage, updatedAt, error, stale }) {
+  let label = 'Loading'
+  let level = 'loading'
+
+  if (error) {
+    label = 'Connection problem'
+    level = 'error'
   } else if (stale) {
-    statusDef =`showing last known positions`
-    statusLevel='status status-stale'
+    label = 'Last known positions'
+    level = 'stale'
   } else if (updatedAt) {
-    statusDef =`live updated ${updatedAt.toLocaleTimeString()}`}
+    label = 'Live'
+    level = 'live'
+  }
+
+  const boards = coverage.map(crs => BOARD_NAMES[crs] || crs).join(', ')
+
   return (
     <header className="header">
-          <img src="/lockup.svg" alt="TrainRadar" className="brand-logo" />
-      <span className={statusLevel}>{statusDef}</span>
-      <button className="theme-btn" onClick={onToggleTheme}>
-        {theme === 'dark' ? 'Light' : 'Dark'}
-      </button>
+      <div className="brand glass">
+        <img src="/lockup.svg" alt="TrainRadar" className="brand-logo" />
+        {boards && <span className="brand-coverage">{boards} board</span>}
+      </div>
+
+      <div className="header-right">
+        <div className={`status glass status-${level}`} role="status" title={error || 'Positions are estimated'}>
+          <span className="status-dot" />
+          <span className="status-label">{label}</span>
+          {updatedAt && <span className="status-time">{updatedAt.toLocaleTimeString()}</span>}
+        </div>
+        <button
+          className="theme-btn glass"
+          onClick={onToggleTheme}
+          aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+        >
+          <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
+        </button>
+      </div>
     </header>
   )
 }
