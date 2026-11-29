@@ -1,35 +1,41 @@
+import { useEffect, useRef } from 'react'
+import Icon from './Icon'
 import '../css/Searchbox.css'
-export default function SearchBox({ from, to, text, onChange }) {
-  const hasAny = from || to || text
+
+export default function SearchBox({ value, onChange, onShortcut }) {
+  const inputRef = useRef(null)
+
+  useEffect(() => {
+    function onKey(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        onShortcut()
+        // The panel may have been collapsed, so focus after it is shown
+        requestAnimationFrame(() => inputRef.current?.focus())
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onShortcut])
 
   return (
-    <div className="search-panel">
+    <label className="search">
+      <Icon name="search" />
       <input
+        ref={inputRef}
         className="search-input"
-        placeholder="From"
-        value={from}
-        onChange={e => onChange({ from: e.target.value, to, text })}
+        aria-label="Search by station, headcode or operator"
+        placeholder="Station, headcode, or “A to B”"
+        value={value}
+        onChange={e => onChange(e.target.value)}
       />
-      <input
-        className="search-input"
-        placeholder="To"
-        value={to}
-        onChange={e => onChange({ from, to: e.target.value, text })}
-      />
-      <input
-        className="search-input"
-        placeholder="Headcode or operator"
-        value={text}
-        onChange={e => onChange({ from, to, text: e.target.value })}
-      />
-      {hasAny && (
-        <button
-          className="search-clear-all"
-          onClick={() => onChange({ from: '', to: '', text: '' })}
-        >
-          Clear filters
+      {value ? (
+        <button type="button" className="icon-btn search-clear" onClick={() => onChange('')} aria-label="Clear search">
+          <Icon name="close" size={15} />
         </button>
+      ) : (
+        <kbd className="search-kbd">Ctrl K</kbd>
       )}
-    </div>
+    </label>
   )
 }
