@@ -10,13 +10,12 @@
 
 .toast {
   position: relative;
-  background: var(--panel);
-  border: 1px solid var(--accent);
-  border-left-width: 3px;
-  border-radius: 8px;
+  background: var(--panel-solid);
+  border: 1px solid var(--accent-line);
+  border-radius: 12px;
   padding: 10px 32px 10px 12px;
   width: 220px;
-  box-shadow: 0 4px 12px var(--shadow);
+  box-shadow: var(--shadow);
 }
 
 .toast-head {
@@ -45,7 +44,12 @@
 
 .toast-close:hover { color: var(--text); }
 
+.app.has-selection .toasts { right: 416px; }
+.app.has-pill .toasts { top: 124px; }
+
 @media (max-width: 768px) {
+  .app.has-selection .toasts { right: 8px; }
+
   .toasts {
     top: 56px;
     left: 8px;
