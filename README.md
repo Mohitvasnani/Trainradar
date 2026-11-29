@@ -51,6 +51,10 @@ points and progress that can be minimised to a pill, lateness colours on
 markers, delayed and operator filters, "A to B" search (Ctrl K), follow mode,
 and up to five saved trains kept in the browser.
 
+Train markers move along the track between the 60 second updates. This is an
+estimate at constant speed along each leg; trains with approximate geometry, or
+shown from stale data, stay still.
+
 ## Requirements
 
 - Python 3.13 (3.11+ should work)

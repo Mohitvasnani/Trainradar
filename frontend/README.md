@@ -37,6 +37,8 @@ needs an API key, read from `VITE_CARTO_KEY`.
 - Ctrl K focuses search. "A to B" searches by origin and destination.
 - Map line and marker colours are literal values in `lib/status.js`, because
   CSS variables do not resolve inside Leaflet path options.
+- Markers are moved by `lib/motion.js` with `setLatLng`, not through React
+  state. Leg geometry comes from `/api/leg/<a>/<b>`, fetched once per leg.
 
 ## Scripts
 
