@@ -45,6 +45,21 @@ def get_lateness(temporal):
     return late
 
 
+def lateness_from_locations(locations):
+    # Fallback for when the board sends no lateness: minutes late at the last
+    # stop with an actual time. Negative means early
+    for loc in reversed(locations):
+        temporal = loc.get("temporalData") or {}
+        for key in ("departure", "arrival"):
+            times = temporal.get(key) or {}
+            sched = times.get("scheduleAdvertised")
+            actual = times.get("realtimeActual")
+            if sched and actual:
+                delay = datetime.fromisoformat(actual) - datetime.fromisoformat(sched)
+                return round(delay.total_seconds() / 60)
+    return None
+
+
 def get_station_name(svc, key):
     entries = svc.get(key) or [{}]
     return entries[0].get("location",{}).get("description")
@@ -78,6 +93,9 @@ def estimate_trainPosition(svc, token, run_date,now):
 
     pos = estimate_position(track, a["departure"], b["arrival"], now)
     temporal = svc.get("temporalData", {})
+    lateness = get_lateness(temporal)
+    if lateness is None:
+        lateness = lateness_from_locations(locations)
 
     return{
         "uid": identity,
@@ -92,7 +110,7 @@ def estimate_trainPosition(svc, token, run_date,now):
         "legToCrs": b["crs"],
         "lat":round(pos.y, 5),
         "lon":round(pos.x, 5),
-        "latenessMinutes":get_lateness(temporal),
+        "latenessMinutes": lateness,
         "status": temporal.get("status"),
         "estimatedAt": now.isoformat(timespec="seconds"),
         # Durations rather than clock times, so the browser can animate the

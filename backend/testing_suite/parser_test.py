@@ -1,5 +1,5 @@
 from datetime import datetime
-from services.estimation import format_stop, is_train_running
+from services.estimation import format_stop, is_train_running, lateness_from_locations
 
 
 def test_format_stop_basic():
@@ -233,3 +233,28 @@ def test_is_train_running_after_grace_period():
     now = datetime(2026, 8, 24, 12, 45)  # 45 min after arrival
     
     assert is_train_running(svc, now) is False
+
+
+def _stop(key, sched, actual=None):
+    times = {"scheduleAdvertised": sched}
+    if actual:
+        times["realtimeActual"] = actual
+    return {"temporalData": {key: times}}
+
+
+def test_lateness_uses_last_actual_time():
+    locations = [
+        _stop("departure", "2026-08-24T10:00:00", "2026-08-24T10:09:00"),
+        _stop("arrival", "2026-08-24T10:20:00", "2026-08-24T10:23:00"),
+        _stop("arrival", "2026-08-24T10:40:00"),
+    ]
+    assert lateness_from_locations(locations) == 3
+
+
+def test_lateness_early_is_negative():
+    locations = [_stop("arrival", "2026-08-24T10:20:00", "2026-08-24T10:15:00")]
+    assert lateness_from_locations(locations) == -5
+
+
+def test_lateness_unknown_without_actual_times():
+    assert lateness_from_locations([_stop("departure", "2026-08-24T10:00:00")]) is None
