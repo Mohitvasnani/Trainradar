@@ -4,8 +4,9 @@ Stage 1, item 20: the warming job.
 Routes every resolved adjacency pair deliberately, simplifies the geometry,
 and writes backend/data/route_cache.json in the format load_route_cache reads.
 
-    python warm_route_cache.py        # all pairs
-    python warm_route_cache.py 50     # first 50, for a quick check
+    python warm_route_cache.py          # keep good saved routes, route the rest
+    python warm_route_cache.py --fresh  # route everything again (new graph)
+    python warm_route_cache.py 50       # first 50, for a quick check
 """
 
 import sys
@@ -22,7 +23,7 @@ sys.path.insert(0, str(BACKEND_DIR / "app"))
 
 from osm_graph import load_rail_graph
 from stations import load_station_coords
-from route_leg import route_leg
+from route_leg import route_leg, has_double_back
 from services.geometry import route_plausibility, is_implausible
 
 OUT_PATH = BACKEND_DIR / "data" / "route_cache.json"
@@ -31,9 +32,13 @@ OUT_PATH = BACKEND_DIR / "data" / "route_cache.json"
 # converted using 111,320 m per degree of latitude.
 SIMPLIFY_TOLERANCE_DEG = 5 / 111320
 
+MIN_ROUTE_RATIO = 0.85
+
 
 def main():
-    limit = int(sys.argv[1]) if len(sys.argv) > 1 else None
+    fresh = "--fresh" in sys.argv
+    numbers = [a for a in sys.argv[1:] if a.isdigit()]
+    limit = int(numbers[0]) if numbers else None
 
     with open(SCRIPT_DIR / "adjacency_resolved.json") as f:
         pairs = json.load(f)
@@ -50,12 +55,25 @@ def main():
     out = {}
     raw_points = 0
     kept_points = 0
-    counts = {"written": 0, "implausible": 0, "no_route": 0, "not_linestring": 0}
+    counts = {"written": 0, "implausible": 0, "no_route": 0, "not_linestring": 0, "too_short": 0, "kept": 0}
+
+    # A saved route that does not double back is left exactly as it is, so a
+    # change to the router cannot quietly move a line that was already right
+    saved = {}
+    if not fresh and OUT_PATH.exists():
+        with open(OUT_PATH) as f:
+            saved = json.load(f)
 
     t_start = time.time()
 
     for i, pair in enumerate(pairs):
         crs_a, crs_b = pair["crs_a"], pair["crs_b"]
+        key = f"{crs_a}-{crs_b}"
+        if key in saved and not has_double_back(saved[key]):
+            out[key] = saved[key]
+            counts["kept"] += 1
+            continue
+
         track, _, _ = route_leg(G, coords, crs_a, crs_b)
 
         if (i + 1) % 250 == 0:
@@ -67,15 +85,21 @@ def main():
         if track.geom_type != "LineString":
             counts["not_linestring"] += 1
             continue
-        if is_implausible(route_plausibility(track, crs_a, crs_b)):
+        ratio = route_plausibility(track, crs_a, crs_b)
+        if is_implausible(ratio):
             counts["implausible"] += 1
+            continue
+        if ratio is not None and ratio < MIN_ROUTE_RATIO:
+            # Shorter than the gap between the stations: an end is in the
+            # wrong place, so show no line rather than half of one
+            counts["too_short"] += 1
             continue
 
         simplified = track.simplify(SIMPLIFY_TOLERANCE_DEG, preserve_topology=False)
         raw_points += len(track.coords)
         kept_points += len(simplified.coords)
 
-        out[f"{crs_a}-{crs_b}"] = [
+        out[key] = [
             [round(x, 6), round(y, 6)] for x, y in simplified.coords
         ]
         counts["written"] += 1
@@ -92,8 +116,9 @@ def main():
 
     size_mb = OUT_PATH.stat().st_size / 1_000_000
     print()
-    print(f"written {counts['written']} legs, {size_mb:.2f} MB")
-    for key in ("implausible", "no_route", "not_linestring"):
+    print(f"{len(out)} legs, {size_mb:.2f} MB "
+          f"({counts['kept']} kept, {counts['written']} routed)")
+    for key in ("implausible", "too_short", "no_route", "not_linestring"):
         print(f"  skipped {key}: {counts[key]}")
     if raw_points:
         pct = 100 * kept_points / raw_points
