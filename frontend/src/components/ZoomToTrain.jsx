@@ -6,7 +6,7 @@ const ZOOM = 14
 const FOLLOW_MS = 1000
 // Opening a train: show the route so far, replay it, then zoom to the train
 const FIT_MS = 900
-const REPLAY_MS = 3000
+const REPLAY_MS = 10000
 
 // On phones the train sheet covers the lower half, so aim above the middle
 function centreFor(map, latlng, zoom) {
