@@ -95,6 +95,10 @@ def estimate_trainPosition(svc, token, run_date,now):
         "latenessMinutes":get_lateness(temporal),
         "status": temporal.get("status"),
         "estimatedAt": now.isoformat(timespec="seconds"),
+        # Durations rather than clock times, so the browser can animate the
+        # leg without caring about time zones or its own clock being wrong
+        "legElapsedSeconds": round((now - a["departure"]).total_seconds()),
+        "legSeconds": round((b["arrival"] - a["departure"]).total_seconds()),
         "isEstimate": True,
         "isApproximate": approximate}
 
