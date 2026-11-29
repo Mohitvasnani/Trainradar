@@ -1,0 +1,65 @@
+.train-pill,
+.list-pill {
+  position: absolute;
+  top: 72px;
+  height: 44px;
+  box-sizing: border-box;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  color: var(--text);
+}
+
+.list-pill {
+  left: 16px;
+  gap: 8px;
+  padding: 0 16px;
+  font-weight: 600;
+}
+
+.list-pill span { font-family: var(--mono); color: var(--muted); }
+
+.train-pill {
+  right: 16px;
+  max-width: min(440px, calc(100% - 32px));
+  padding: 0 4px 0 6px;
+}
+
+.pill-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px 0 10px;
+  border: 0;
+  background: none;
+  color: var(--text);
+}
+
+.pill-main > * { flex-shrink: 0; }
+
+.pill-main .pill-dest {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 768px) {
+  /* The list is already a collapsible sheet on phones */
+  .list-pill { display: none; }
+
+  /* Sits above the list handle, left of the zoom buttons */
+  .train-pill {
+    top: auto;
+    left: 8px;
+    right: 60px;
+    max-width: none;
+    bottom: calc(100px + env(safe-area-inset-bottom));
+    justify-content: space-between;
+    background: var(--panel-solid);
+  }
+}
