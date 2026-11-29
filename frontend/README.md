@@ -21,13 +21,22 @@ they have to be set before `npm run build` runs, not after.
     src/
       App.jsx          Root component, owns selection and pin state
       api/             Backend client
-      components/      Map, sidebar, search, legend, train detail panel
+      components/      Map, sidebar, search, legend, train panel and pill
       hooks/           Data fetching, journey and leg geometry, pinning
+      lib/             Lateness status, colours, train filtering
       css/             Per-component styles
       theme.css        Light and dark custom properties
 
-Basemaps are CARTO Positron, Dark Matter and Voyager, served without an API
-key.
+Basemaps are CARTO Positron (light theme) and Dark Matter (dark theme). CARTO
+needs an API key, read from `VITE_CARTO_KEY`.
+
+## Behaviour worth knowing
+
+- The theme, whether the train list is collapsed, and saved trains (up to five)
+  are kept in `localStorage`.
+- Ctrl K focuses search. "A to B" searches by origin and destination.
+- Map line and marker colours are literal values in `lib/status.js`, because
+  CSS variables do not resolve inside Leaflet path options.
 
 ## Scripts
 
