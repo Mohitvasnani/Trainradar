@@ -53,7 +53,8 @@ and up to five saved trains kept in the browser.
 
 Train markers move along the track between the 60 second updates. This is an
 estimate at constant speed along each leg; trains with approximate geometry, or
-shown from stale data, stay still.
+shown from stale data, do not creep along. Selecting a train replays its
+route from the origin station to its current position.
 
 ## Requirements
 
