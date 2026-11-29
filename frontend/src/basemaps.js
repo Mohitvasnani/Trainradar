@@ -34,7 +34,7 @@ export const LAYERS = {
   },
   dark: {
     label: 'Dark',
-    url: carto('dark_nolabels'),
+    url: carto('dark_all'),
     attribution: CARTO_ATTRIBUTION,
     maxZoom: 20,
     maxNativeZoom: 20,
