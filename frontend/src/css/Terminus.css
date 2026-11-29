@@ -21,12 +21,12 @@
   font-weight: 700;
   line-height: 1;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  box-shadow: 0 1px 3px var(--shadow);
+  box-shadow: var(--shadow);
 }
 
 .terminus-start {
-  border-color: var(--ontime);
-  color: var(--ontime);
+  border-color: var(--accent);
+  color: var(--accent-text);
 }
 
 .terminus-end {
