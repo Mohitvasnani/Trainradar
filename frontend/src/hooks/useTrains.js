@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
 import { fetchTrains } from '../api/trains'
-import { API_BASE } from '../api/base'
 export function useTrains(intervalMs = 60000) {
   const [trains, setTrains] = useState([])
+  const [coverage, setCoverage] = useState([])
   const [updatedAt, setUpdatedAt] = useState(null)
   const [error, setError] = useState(null)
   const [stale, setStale] = useState(false)
@@ -13,6 +13,7 @@ export function useTrains(intervalMs = 60000) {
       try {
         const result = await fetchTrains()
         setTrains(result.trains)
+        setCoverage(result.coverage ?? [])
         setUpdatedAt(new Date())
         setError(null)
         
@@ -36,5 +37,5 @@ export function useTrains(intervalMs = 60000) {
     }}, [intervalMs])
 
   return {
-    trains, updatedAt, 
+    trains, coverage, updatedAt, 
     error, stale}}
