@@ -6,6 +6,19 @@ with open("../data/stations.csv") as f:
 with open("adjacency.json") as f:
     pairs = json.load(f)
 
+# SCHEDULE gives some platforms their own code that is not a public station
+# code. Liverpool South Parkway's high level platforms come through as ALE.
+ALIASES = {"ALE": "LPY"}
+
+merged = {}
+for p in pairs:
+    a, b = sorted(ALIASES.get(c, c) for c in (p["crs_a"], p["crs_b"]))
+    if a == b:
+        continue
+    merged[(a, b)] = merged.get((a, b), 0) + p["count"]
+pairs = [{"crs_a": a, "crs_b": b, "count": n}
+         for (a, b), n in sorted(merged.items(), key=lambda kv: -kv[1])]
+
 # Drop junction/reporting-point codes outright - no station, no board, nothing to route to meaningfully.
 pairs = [p for p in pairs if not p["crs_a"].startswith("X") and not p["crs_b"].startswith("X")]
 
