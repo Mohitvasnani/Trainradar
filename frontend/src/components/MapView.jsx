@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { MapContainer, TileLayer, CircleMarker, Marker, Popup, Polyline, ZoomControl } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -5,12 +6,14 @@ import '../css/Terminus.css'
 
 import ZoomToTrain from './ZoomToTrain'
 import InView from './InView'
+import ZoomLevel from './ZoomLevel'
 import TrainMarker from './TrainMarker'
 import { useLegTracks, legKey } from '../hooks/useLegTracks'
 import { useAllLegs } from '../hooks/allLegs'
 import Legend from "./Legend";
 import { LAYERS } from '../basemaps'
-import { MAP_COLOURS } from '../lib/status'
+import { MAP_COLOURS, travelledColours } from '../lib/status'
+import { mapSizes } from '../lib/sizes'
 
 function fmt(iso) {
   if (!iso) return '—'
@@ -19,13 +22,13 @@ function fmt(iso) {
 
 // Origin and destination need a letter inside the marker, which a
 // CircleMarker cannot do, so these two are divIcons instead.
-function terminusIcon(letter, kind) {
+function terminusIcon(letter, kind, size) {
   return L.divIcon({
     className: 'terminus-marker',
-    html: `<span class="terminus-${kind}">${letter}</span>`,
-    iconSize: [22, 22],
-    iconAnchor: [11, 11],
-    popupAnchor: [0, -11],
+    html: `<span class="terminus-${kind}" style="width:${size}px;height:${size}px;font-size:${size * 0.55}px">${letter}</span>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    popupAnchor: [0, -size / 2],
   })
 }
 
@@ -43,18 +46,23 @@ function getStopPosition(journey, crs) {
 }
 
 export default function MapView({
-  trains, theme, selectedTrain, journey, journeyLoading, onSelect, savedJourneys,
+  trains, theme, scale, selectedTrain, journey, journeyLoading, onSelect, savedJourneys,
   follow, onStopFollow, onInViewChange,
 }) {
+  const [zoom, setZoom] = useState(10)
+  const sizes = mapSizes(zoom, scale)
   const tiles = LAYERS[theme]
   const colours = MAP_COLOURS[theme]
   const all = useAllLegs()
   const tracks = useLegTracks(trains)
+  // Travelled track changes colour where the train started running late
+  const travelled = journey ? travelledColours(journey.stops, colours) : new Map()
 
   return (
     <div className="map-wrap">
       <MapContainer center={[53.4808, -2.2426]} zoom={10} className="map" zoomControl={false}>
         <ZoomControl position="bottomright" />
+        <ZoomLevel onChange={setZoom} />
         <TileLayer
           key={theme}
           url={tiles.url}
@@ -68,7 +76,7 @@ export default function MapView({
           <Polyline
             key={`bg-${leg.from}-${leg.to}-${i}`}
             positions={leg.coordinates}
-            pathOptions={{ color: colours.network, weight: 2, opacity: 0.6 }}
+            pathOptions={{ color: colours.network, weight: sizes.network, opacity: 0.6 }}
           />
         ))}
 
@@ -79,6 +87,7 @@ export default function MapView({
           loading={journeyLoading}
           follow={follow}
           onStopFollow={onStopFollow}
+          scale={scale}
         />
         <InView trains={trains} onChange={onInViewChange} />
 
@@ -94,7 +103,7 @@ export default function MapView({
           let lineOpacity = 0.5
 
           if (leg.passed) {
-            lineColor = colours.accent
+            lineColor = travelled.get(leg.to) ?? colours.accent
             lineDash = null
             lineOpacity = 0.85
           }
@@ -105,7 +114,7 @@ export default function MapView({
               positions={leg.coordinates}
               pathOptions={{
                 color: lineColor,
-                weight: 4,
+                weight: sizes.track,
                 opacity: lineOpacity,
                 dashArray: lineDash,
               }}
@@ -119,7 +128,7 @@ export default function MapView({
             <Polyline
               key={'pin-' + uid + '-' + i}
               positions={leg.coordinates}
-              pathOptions={{ color: colours.saved, weight: 3, opacity: 0.55 }}
+              pathOptions={{ color: colours.saved, weight: sizes.saved, opacity: 0.55 }}
             />
           ))
         })}
@@ -149,7 +158,7 @@ export default function MapView({
               <Marker
                 key={stop.crs + '-' + i}
                 position={latlon}
-                icon={terminusIcon(isOrigin ? 'S' : 'D', isOrigin ? 'start' : 'end')}
+                icon={terminusIcon(isOrigin ? 'S' : 'D', isOrigin ? 'start' : 'end', sizes.terminus)}
               >
                 {popup}
               </Marker>
@@ -160,12 +169,12 @@ export default function MapView({
             <CircleMarker
               key={stop.crs + '-' + i}
               center={latlon}
-              radius={4}
+              radius={sizes.stop}
               pathOptions={{
-                color: stop.isCancelled ? colours.cancelled : stop.passed ? colours.accent : colours.ahead,
-                fillColor: stop.isCancelled ? colours.cancelled : stop.passed ? colours.accent : colours.ring,
+                color: stop.isCancelled ? colours.cancelled : stop.passed ? travelled.get(stop.crs) ?? colours.accent : colours.ahead,
+                fillColor: stop.isCancelled ? colours.cancelled : stop.passed ? travelled.get(stop.crs) ?? colours.accent : colours.ring,
                 fillOpacity: 1,
-                weight: 2,
+                weight: sizes.stop / 2,
               }}
             >
               {popup}
@@ -180,6 +189,8 @@ export default function MapView({
             track={tracks.get(legKey(train))}
             selected={train.uid === selectedTrain?.uid}
             colours={colours}
+            size={sizes.arrow}
+            scale={scale}
             onSelect={onSelect}
           />
         ))}

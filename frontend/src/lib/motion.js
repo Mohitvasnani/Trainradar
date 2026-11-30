@@ -26,6 +26,41 @@ export function pointAlong(coords, fraction) {
   return coords[coords.length - 1]
 }
 
+// Screen angle in degrees, clockwise from east, going from one [lat, lon] to another
+function angle(a, b) {
+  const east = (b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180)
+  return Math.atan2(a[0] - b[0], east) * 180 / Math.PI
+}
+
+const ON_TRACK = 0.002 // degrees, about 200 m
+
+// Which way a train at this position is facing, or null if it cannot be told.
+// Follows the nearest piece of the leg's track. Away from that track (a replay,
+// or the glide onto a new leg) it follows the movement since the last frame
+export function headingAt(coords, position, previous) {
+  let nearest = Infinity
+  let along = null
+
+  for (let i = 1; i < (coords?.length ?? 0); i++) {
+    const [a, b] = [coords[i - 1], coords[i]]
+    const [x, y] = [b[0] - a[0], b[1] - a[1]]
+    const squared = x * x + y * y
+    if (!squared) continue
+    const t = Math.min(Math.max(((position[0] - a[0]) * x + (position[1] - a[1]) * y) / squared, 0), 1)
+    const distance = Math.hypot(a[0] + x * t - position[0], a[1] + y * t - position[1])
+    if (distance < nearest) {
+      nearest = distance
+      along = angle(a, b)
+    }
+  }
+
+  if (nearest <= ON_TRACK) return along
+  if (previous && (previous[0] !== position[0] || previous[1] !== position[1])) {
+    return angle(previous, position)
+  }
+  return along
+}
+
 // The part of a line between two fractions of its length
 export function between(coords, from, to) {
   let total = 0

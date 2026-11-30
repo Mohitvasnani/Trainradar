@@ -1,0 +1,14 @@
+/* Very large screens. --ui-scale is 1 everywhere else (see lib/sizes.js).
+   The map itself is never zoomed, which would break clicking on it */
+.app .header,
+.app .sidebar,
+.app .train-info,
+.app .list-pill,
+.app .train-pill,
+.app .legend,
+.app .toasts,
+.app .leaflet-top,
+.app .leaflet-bottom { zoom: var(--ui-scale, 1); }
+
+.app .leaflet-tooltip { font-size: calc(12px * var(--ui-scale, 1)); }
+.app .leaflet-popup-content { font-size: calc(13px * var(--ui-scale, 1)); }

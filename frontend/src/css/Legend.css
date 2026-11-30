@@ -19,11 +19,8 @@
 .app.has-selection .legend { max-width: calc(100% - 372px - 476px); }
 .legend li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .key { display: inline-block; flex-shrink: 0; box-sizing: border-box; }
-.key-dot,
-.key-hollow,
+.key-arrow { width: 12px; height: 12px; background: currentColor; clip-path: polygon(100% 50%, 0 4%, 24% 50%, 0 96%); }
 .key-dashed-dot { width: 10px; height: 10px; border-radius: 50%; }
-.key-dot { background: currentColor; }
-.key-hollow { border: 2px solid currentColor; }
 .key-dashed-dot { border: 2px dashed currentColor; }
 .key-line { width: 16px; height: 3px; border-radius: 2px; background: currentColor; }
 .key-dashed-line { width: 16px; border-top: 3px dotted currentColor; }

@@ -15,7 +15,7 @@ function centreFor(map, latlng, zoom) {
   return map.unproject(shifted, zoom)
 }
 
-export default function ZoomToTrain({ train, track, journey, loading, follow, onStopFollow }) {
+export default function ZoomToTrain({ train, track, journey, loading, follow, onStopFollow, scale }) {
   const map = useMap()
   const uid = train?.uid
 
@@ -61,10 +61,10 @@ export default function ZoomToTrain({ train, track, journey, loading, follow, on
     // Leave room for the panels: at the sides on desktop, below on phones
     const size = map.getSize()
     const phone = window.innerWidth <= 768
-    const side = phone ? 30 : Math.min(420, size.x * 0.32)
+    const side = phone ? 30 : Math.min(420 * scale, size.x * 0.32)
     map.flyToBounds([...path, [train.lat, train.lon]], {
-      paddingTopLeft: [side, 90],
-      paddingBottomRight: [side, phone ? size.y * 0.55 : 110],
+      paddingTopLeft: [side, 90 * scale],
+      paddingBottomRight: [side, phone ? size.y * 0.55 : 110 * scale],
       maxZoom: ZOOM,
       duration: FIT_MS / 1000,
     })

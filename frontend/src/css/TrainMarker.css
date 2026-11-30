@@ -1,0 +1,22 @@
+.train-marker { display: flex; align-items: center; justify-content: center; }
+.train-marker svg { display: block; flex-shrink: 0; overflow: visible; }
+
+/* A ring in the train's own status colour, spreading out from the selected one */
+.train-pulse {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: 3px solid;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: train-pulse 1.6s ease-out infinite;
+}
+
+@keyframes train-pulse {
+  from { transform: scale(0.7); opacity: 0.9; }
+  to { transform: scale(2.2); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .train-pulse { animation: none; transform: scale(1.5); opacity: 0.5; }
+}

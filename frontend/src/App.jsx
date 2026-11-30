@@ -11,8 +11,10 @@ import Notify from './components/Notify'
 import TrainPill from './components/TrainPill'
 import Icon from './components/Icon'
 import { filterTrains } from './lib/filterTrains'
+import { useUiScale } from './lib/sizes'
 import './theme.css'
 import './App.css'
+import './css/Screen.css'
 
 const THEME_KEY = 'trainradar.theme'
 const LIST_KEY = 'trainradar.list'
@@ -43,6 +45,7 @@ function readTheme() {
 }
 
 export default function App() {
+  const scale = useUiScale()
   const [theme, setTheme] = useState(readTheme)
   const [selectedUid, setSelectedUid] = useState(null)
   const [follow, setFollow] = useState(false)
@@ -97,10 +100,11 @@ export default function App() {
   if (selectedTrain && infoMinimised) classes.push('has-pill')
 
   return (
-    <div className={classes.join(' ')} data-theme={theme}>
+    <div className={classes.join(' ')} data-theme={theme} style={{ '--ui-scale': scale }}>
       <MapView
         trains={onMap}
         theme={theme}
+        scale={scale}
         selectedTrain={selectedTrain}
         journey={journey}
         journeyLoading={loading}

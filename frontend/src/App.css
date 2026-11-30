@@ -101,3 +101,7 @@
   .app.has-selection .leaflet-bottom { bottom: 58dvh; }
   .app.has-selection .leaflet-control-zoom { display: none; }
 }
+
+/* No box around a line or marker clicked with the mouse. Keyboard focus keeps it */
+.app .leaflet-interactive:focus:not(:focus-visible),
+.app .leaflet-marker-icon:focus:not(:focus-visible) { outline: none; }

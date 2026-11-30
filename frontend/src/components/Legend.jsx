@@ -2,10 +2,10 @@ import '../css/Legend.css'
 
 export default function Legend({ colours }) {
   const items = [
-    ['dot', colours.ontime, 'On time'],
-    ['dot', colours.late, 'Late'],
-    ['dot', colours.severe, '10+ min'],
-    ['hollow', colours.none, 'No report'],
+    ['arrow', colours.ontime, 'On time'],
+    ['arrow', colours.late, 'Late'],
+    ['arrow', colours.severe, '10+ min'],
+    ['arrow', colours.none, 'No report'],
     ['dashed-dot', colours.none, 'Approximate'],
     ['line', colours.accent, 'Travelled'],
     ['dashed-line', colours.ahead, 'Ahead'],
