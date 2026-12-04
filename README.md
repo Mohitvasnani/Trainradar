@@ -47,15 +47,27 @@ timetable is the planned fix.
 ## Map interface
 
 Dark and light themes, a collapsible train list, a train panel with calling
-points and progress that can be minimised to a pill, lateness colours on
-markers, delayed and operator filters, "A to B" search (Ctrl K), follow mode,
-and up to five saved trains kept in the browser.
+points and progress that can be minimised to a pill, delayed and operator
+filters, "A to B" search (Ctrl K), follow mode, and up to five saved trains
+kept in the browser.
+
+Each train is an arrow pointing along its track, coloured by lateness: green
+on time, amber late, red 10 minutes or more, grey with no report. A train with
+approximate geometry is a dashed ring, since it has no known direction. The
+track a selected train has already travelled is green until the train was
+late at a stop, then takes that lateness colour. Markers and lines resize with
+the zoom level, and the interface scales up on very large screens (4K monitors,
+TVs, 1440p and ultrawide) so it stays readable.
 
 Train markers move along the track between the 60 second updates. This is an
 estimate at constant speed along each leg; trains with approximate geometry, or
 shown from stale data, do not creep along. Selecting a train replays its
 route from the origin station to its current position.
 
+If the selected train drops out of the live data, its panel stays open. It says
+"Arrived" once the last stop's arrival time has passed, with a pop-up, and "Not in
+the latest data" before that. The selected train is in the address as
+`?train=<uid>`, and a button in the panel copies the link.
 ## Requirements
 
 - Python 3.13 (3.11+ should work)
@@ -191,9 +203,9 @@ From `backend/`:
 
     pytest testing_suite
 
-Unit tests for the estimation pipeline: schedule parsing, leg selection,
-position interpolation, geometry helpers, route plausibility, and the no
-double back routing rule. Tests use
+Unit tests for the estimation pipeline: schedule parsing (including the
+lateness fallback), leg selection, position interpolation, geometry helpers,
+route plausibility, and the no double back routing rule. Tests use
 fixture data and don't hit the live API, so no token is needed. CI runs the
 same command on every push.
 
@@ -266,7 +278,9 @@ Frontend on Vercel with root directory `frontend`. Set `VITE_API_BASE` before th
         api/                 Backend client
         components/          Map, sidebar, search, train detail panel
         hooks/               Data fetching and selection state
-        lib/                 Lateness status, colours and train filtering
+        lib/                 Lateness status, colours, motion and heading,
+                             zoom and screen sizing, train filtering,
+                             arrival state, share links
         css/                 Per-component styles
 
 `dev_diagnostics/` holds scripts written during development to render single
@@ -303,6 +317,9 @@ Libraries: OSMnx, NetworkX, Shapely, GeoPy, SciPy, Flask, React, Leaflet.
   first request after a quiet period can take up to a minute to return.
 - Positions are estimates derived from schedule data, not observations. Error
   correlates more strongly with leg duration than with lateness.
+- Lateness is the figure the departure board gives. Where the board gives none,
+  it is worked out from the last stop with an actual time. A train with
+  neither shows "No report" rather than "on time".
 - 98% of station pairs have routed track geometry. The rest are shown as
   approximate, positioned between their two stations with no track line drawn,
   rather than hidden from the map.

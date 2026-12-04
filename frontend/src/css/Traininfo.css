@@ -224,3 +224,8 @@
   .info-stops { flex: none; overflow: visible; }
   .train-info .icon-btn { width: 44px; height: 44px; }
 }
+
+/* R17: selected train that has left the feed */
+.info-now.info-arrived { border-color: var(--accent-line); }
+.info-now.info-arrived strong { color: var(--accent); }
+.info-now.info-missing strong { color: var(--muted); }

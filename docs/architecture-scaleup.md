@@ -13,6 +13,13 @@ Update, 29 November 2026: the order has changed. Loading the static SCHEDULE
 feed into a database comes before any live STOMP feed, so the "suggested first
 milestone" at the end of this note is no longer the next step.
 
+Update, 3 December 2026: the state store question below is now settled in the
+working plan as Postgres with PostGIS first (stage 2), then Redis for shared
+cache and push (stage 3). The national graph came from a Geofabrik extract
+filtered with osmium, since live Overpass queries could not return a national
+extract. The details are in the scale-up plan, which is kept in the dissertation
+project and not in this repository.
+
 ## Why the current architecture can't just be pointed at a bigger bounding box
 
 The dissertation build is a **pull, single-process, in-memory** design:

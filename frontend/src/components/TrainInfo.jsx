@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import Icon from './Icon'
+import { trainLink, copyText } from '../lib/link'
 import { latenessInfo, operatorColour, formatTime } from '../lib/status'
 import '../css/Traininfo.css'
 
@@ -48,7 +50,7 @@ function Timeline({ stops, train }) {
   )
 }
 
-export default function TrainInfo({ train, journey, loading, now, saved, onToggleSave, follow, onToggleFollow, onMinimise, onClose }) {
+export default function TrainInfo({ train, journey, loading, arrival, now, saved, onToggleSave, follow, onToggleFollow, onMinimise, onClose }) {
   const status = latenessInfo(train.latenessMinutes)
   const stops = journey?.stops ?? []
   const nextStop = stops.find(s => !s.passed && !s.isCancelled)
@@ -56,6 +58,13 @@ export default function TrainInfo({ train, journey, loading, now, saved, onToggl
   const last = stops[stops.length - 1]
   const progress = stops.length > 1 ? progressPercent(stops, now) : null
   const name = train.headcode || train.uid
+  const [copied, setCopied] = useState(false)
+
+  async function share() {
+    const ok = await copyText(trainLink(train.uid))
+    setCopied(ok)
+    if (ok) setTimeout(() => setCopied(false), 2000)
+  }
 
   return (
     <section className="train-info glass" aria-label={`Train ${name}`}>
@@ -66,6 +75,12 @@ export default function TrainInfo({ train, journey, loading, now, saved, onToggl
           <span className="info-spacer" />
           <button className={saved ? 'icon-btn is-saved' : 'icon-btn'} onClick={onToggleSave} aria-pressed={saved} aria-label={saved ? 'Remove from saved' : 'Save train'}>
             <Icon name="star" filled={saved} />
+          </button>
+          <button className="icon-btn" onClick={share} aria-label="Copy link to this train" title={copied ? 'Link copied' : 'Copy link'}>
+            <Icon name={copied ? 'info' : 'link'} />
+          </button>
+          <button className="icon-btn" onClick={share} aria-label="Copy link to this train" title={copied ? 'Link copied' : 'Copy link'}>
+            <Icon name={copied ? 'info' : 'link'} />
           </button>
           <button className="icon-btn" onClick={onMinimise} aria-label="Minimise" title="Minimise">
             <Icon name="minimise" />
@@ -96,22 +111,42 @@ export default function TrainInfo({ train, journey, loading, now, saved, onToggl
           </div>
         )}
 
-        <div className="info-now">
-          <span className="info-label">Estimated position</span>
-          <strong>Between {train.legFrom} and {train.legTo}</strong>
-          {nextStop && (
-            <span>
-              Next stop {nextStop.name}
-              {(nextStop.schedArr || nextStop.schedDep) && <>, timetabled <b>{formatTime(nextStop.schedArr || nextStop.schedDep)}</b></>}
-            </span>
-          )}
-          {train.isApproximate && <span>Track route unavailable for this section</span>}
-        </div>
+        {arrival ? (
+          <div className={`info-now info-${arrival.key}`}>
+            {arrival.key === 'arrived' ? (
+              <>
+                <span className="info-label">Journey complete</span>
+                <strong>Arrived at {train.destination}</strong>
+                <span>{last?.actualArr ? 'Reported' : 'Due'} <b>{formatTime(arrival.at)}</b></span>
+              </>
+            ) : (
+              <>
+                <span className="info-label">Not in the latest data</span>
+                <strong>Last seen between {train.legFrom} and {train.legTo}</strong>
+                <span>The train may be stopped at a station, or no longer reported.</span>
+              </>
+            )}
+          </div>
+        ) : (
+          <div className="info-now">
+            <span className="info-label">Estimated position</span>
+            <strong>Between {train.legFrom} and {train.legTo}</strong>
+            {nextStop && (
+              <span>
+                Next stop {nextStop.name}
+                {(nextStop.schedArr || nextStop.schedDep) && <>, timetabled <b>{formatTime(nextStop.schedArr || nextStop.schedDep)}</b></>}
+              </span>
+            )}
+            {train.isApproximate && <span>Track route unavailable for this section</span>}
+          </div>
+        )}
 
-        <button className={follow ? 'follow-btn is-active' : 'follow-btn'} onClick={onToggleFollow} aria-pressed={follow}>
-          <Icon name="target" size={16} />
-          {follow ? 'Following' : 'Follow'}
-        </button>
+        {!arrival && (
+          <button className={follow ? 'follow-btn is-active' : 'follow-btn'} onClick={onToggleFollow} aria-pressed={follow}>
+            <Icon name="target" size={16} />
+            {follow ? 'Following' : 'Follow'}
+          </button>
+        )}
       </div>
 
       <div className="info-subhead">
@@ -126,7 +161,7 @@ export default function TrainInfo({ train, journey, loading, now, saved, onToggl
 
       <div className="info-footnote">
         <Icon name="info" size={14} />
-        Position estimated from timetable data
+        {arrival ? 'Last known position, from the timetable' : 'Position estimated from timetable data'}
       </div>
     </section>
   )
