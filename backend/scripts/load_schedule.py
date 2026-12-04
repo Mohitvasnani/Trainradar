@@ -28,7 +28,7 @@ SCHEMA = (
         PRIMARY KEY (uid, run_date)
     )
     """,
-    # Times are minutes after midnight on run_date, so 1500 is 01:00 next day
+   
     """
     CREATE TABLE IF NOT EXISTS schedule_calls (
         uid      text     NOT NULL,
@@ -39,10 +39,24 @@ SCHEMA = (
         arr_min  smallint,
         dep_min  smallint,
         platform text,
+        pub_arr  smallint,
+        pub_dep  smallint,
         PRIMARY KEY (uid, run_date, seq)
     )
-    """,
+        """,
+    "ALTER TABLE schedule_calls ADD COLUMN IF NOT EXISTS pub_arr smallint",
+    "ALTER TABLE schedule_calls ADD COLUMN IF NOT EXISTS pub_dep smallint",
 )
+
+
+# Some stations have a second code for one set of platforms. RTT and
+# stations.csv only know the main one
+MAIN_CRS = {
+    "ALE": "LPY", "GCL": "GLC", "GQL": "GLQ", "LIF": "LTV", "TAH": "TAM",
+    "WPH": "WOP", "WJH": "WIJ", "WJL": "WIJ", "XRO": "RET", "RDZ": "RDG",
+    "SPL": "STP", "SPX": "STP", "PDX": "PAD", "FDX": "ZFD", "LSX": "LST",
+    "WHX": "ZLW", "LVL": "LIV", "XLV": "LVC", "HII": "HHY", "XHZ": "HHY",
+}
 
 
 def window_dates(start, days):
@@ -67,8 +81,8 @@ def read_extract(path, dates):
     opener = gzip.open if path.endswith(".gz") else open
     with opener(path, "rb") as f:
         for line in f:
-            tiploc = line.startswith(b'{"TiplocV1"')
-            if not tiploc and not line.startswith(b'{"JsonScheduleV1"'):
+            is_tiploc = line.startswith(b'{"TiplocV1"')
+            if not is_tiploc and not line.startswith(b'{"JsonScheduleV1"'):
                 continue
             try:
                 record = json.loads(line, strict=False)
@@ -76,13 +90,12 @@ def read_extract(path, dates):
                 bad += 1
                 continue
 
-            if tiploc:
+            if is_tiploc:
                 t = record["TiplocV1"]
                 crs = (t.get("crs_code") or "").strip()
                 if crs:
-                    crs_by_tiploc[t["tiploc_code"].strip()] = crs
+                    crs_by_tiploc[t["tiploc_code"].strip()] = MAIN_CRS.get(crs, crs)
                 continue
-
             s = record["JsonScheduleV1"]
             if s["schedule_start_date"] <= last and s["schedule_end_date"] >= first:
                 by_uid.setdefault(s["CIF_train_uid"], []).append(s)
@@ -107,12 +120,22 @@ def _minutes(value):
     return int(value[:2]) * 60 + int(value[2:4])
 
 
+def _public(value, working):
+    # The advertised time passengers see. "0000" or blank means none
+    t = _minutes(value)
+    if working is None or t is None or value.startswith("0000"):
+        return None
+    # Put it on the same day as the working time
+    return t + 1440 * round((working - t) / 1440)
+
+
 def calls_for(schedule, crs_by_tiploc):
     calls = []
     offset = 0
     previous = 0
 
-    for loc in schedule["schedule_segment"].get("schedule_location", []):
+    segment = schedule.get("schedule_segment") or {}
+    for loc in segment.get("schedule_location", []):
         times = []
         for key in ("arrival", "pass", "departure"):
             t = _minutes(loc.get(key))
@@ -130,7 +153,11 @@ def calls_for(schedule, crs_by_tiploc):
 
         tiploc = loc["tiploc_code"].strip()
         platform = (loc.get("platform") or "").strip() or None
-        calls.append((tiploc, crs_by_tiploc.get(tiploc), arr, dep, platform))
+        calls.append((
+            tiploc, crs_by_tiploc.get(tiploc), arr, dep, platform,
+            _public(loc.get("public_arrival"), arr),
+            _public(loc.get("public_departure"), dep),
+        ))
 
     return calls
 
@@ -177,7 +204,7 @@ def save(url, services, calls):
 
             with cur.copy(
                 "COPY schedule_calls (uid, run_date, seq, tiploc, crs, "
-                "arr_min, dep_min, platform) FROM STDIN"
+                "arr_min, dep_min, platform, pub_arr, pub_dep) FROM STDIN"
             ) as copy:
                 for row in calls:
                     copy.write_row(row)
