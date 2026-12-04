@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 
 from app.estimate import estimate_position
 from app.find_current_leg import find_live_leg
+from services import snapshots
 from services.cache import get_service_cached, get_route
 from services.geometry import route_plausibility, is_implausible, straight_line_track
 
@@ -73,6 +74,7 @@ def estimate_trainPosition(svc, token, run_date,now):
     service=get_service_cached(token, identity, run_date)
 
     locations =service.get("service", {}).get("locations", [])
+    snapshots.record(meta, run_date, locations)
     calling = []
     for loc in locations:
         name = loc.get("location", {}).get("description")

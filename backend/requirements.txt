@@ -5,3 +5,4 @@ python-dotenv==1.1.0
 shapely==2.1.2
 tzdata==2026.6
 waitress
+psycopg[binary]==3.3.9
