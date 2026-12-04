@@ -9,3 +9,4 @@ scipy
 matplotlib
 folium
 pytest
+import-linter==2.15

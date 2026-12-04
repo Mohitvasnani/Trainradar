@@ -1,6 +1,6 @@
-from datetime import datetime, date
+from datetime import datetime
 
-from rtt_client import get_access_token, get_location_board, get_service
+
 
 
 def get_leg_times(loc):
@@ -29,39 +29,3 @@ def find_live_leg(service, now):
         if a["departure"] and b["arrival"] and a["departure"] <= now <= b["arrival"]:
             return a,b
     return None
-
-
-if __name__ == "__main__":
-    token, _ = get_access_token()
-
-    board = get_location_board(token, code="LIV")
-    services = board.get("services", [])
-    identity = services[0]["scheduleMetadata"]["identity"]
-    today = date.today().isoformat()
-    service = get_service(token, identity=identity, departure_date=today)
-
-    locations = service.get("service", {}).get("locations", [])
-    legs = [get_leg_times(loc) for loc in locations]
-
-    now = datetime.now()
-    print(f"Service {identity}, now = {now}\n")
-
-    # Find current leg
-    found = False
-    for i in range(len(legs) - 1):
-        a = legs[i]
-        b = legs[i + 1]
-
-        departed = a["departure"]
-        due = b["arrival"]
-
-        if departed and due and departed <= now <= due:
-            print(f"ON LEG: {a['name']} -> {b['name']}")
-            print(f"  departed {departed}, due {due}")
-            found = True
-            break
-
-    if not found:
-        print("not in journey")
-        print("First leg:", legs[0]["name"], "->", legs[1]["name"],
-              "departs", legs[0]["departure"])

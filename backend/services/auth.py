@@ -1,5 +1,5 @@
 from datetime import datetime
-import rtt_client
+from services.source import source
 
 _token = None
 _token_expiry = None
@@ -11,7 +11,7 @@ def get_token():
     if _token is not None and _token_expiry is not None and now < _token_expiry:
         return _token
 
-    token,   valid_until =rtt_client.get_access_token()
+    token, valid_until = source.get_access_token()
     expiry = datetime.fromisoformat(valid_until).timestamp() - EXPIRY_BUFFER_S
     _token =token
     _token_expiry= expiry

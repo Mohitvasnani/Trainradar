@@ -21,3 +21,7 @@ jobs:
 
       - name: Run tests
         run: pytest backend/testing_suite
+        
+      - name: Check import rules
+        working-directory: backend
+        run: lint-imports

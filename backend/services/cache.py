@@ -1,6 +1,6 @@
 import time
 
-import rtt_client
+from services.source import source
 
 from services.state import coords, get_graph
 import json
@@ -22,8 +22,7 @@ def get_board_cached(token, crs):
     if hit and time.time() - hit[0] < BOARD_TTL:
         return hit[1]
 
-    # Fetch fresh data
-    data = rtt_client.get_location_board(token, code=crs)
+    data = source.get_board(token, crs)
     _board_cache[crs] = (time.time(), data)
     return data
 
@@ -39,7 +38,7 @@ def get_service_cached(token, identity, run_date):
     if hit and time.time() - hit[0] < SERVICE_TTL:
         return hit[1]
 
-    data = rtt_client.get_service(token, identity=identity, departure_date=run_date)
+    data = source.get_service(token, identity, run_date)    
     _service_cache[key] = (time.time(), data)
     return data
 

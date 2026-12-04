@@ -1,0 +1,23 @@
+[importlinter]
+root_packages =
+    app
+    services
+include_external_packages = True
+
+[importlinter:contract:core]
+name = Core logic never reaches out to RTT
+type = forbidden
+source_modules =
+    app.estimate
+    app.find_current_leg
+    app.route_leg
+    app.track_builder
+    app.stations
+    services.geometry
+forbidden_modules =
+    services.source
+    services.cache
+    services.auth
+    app.rtt_client
+    rtt_client
+    requests
