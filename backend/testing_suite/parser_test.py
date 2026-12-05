@@ -1,5 +1,6 @@
 from datetime import datetime
-from services.estimation import format_stop, is_train_running, lateness_from_locations
+from services.estimation import format_stop, is_train_running, lateness_from_locations, forecast_lateness
+
 
 
 def test_format_stop_basic():
@@ -258,3 +259,12 @@ def test_lateness_early_is_negative():
 
 def test_lateness_unknown_without_actual_times():
     assert lateness_from_locations([_stop("departure", "2026-08-24T10:00:00")]) is None
+
+
+def test_forecast_lateness():
+    temporal = {"arrival": {
+        "scheduleAdvertised": "2026-12-05T15:59:00",
+        "realtimeForecast": "2026-12-05T16:27:00",
+    }}
+    assert forecast_lateness(temporal) == 28
+    assert forecast_lateness({}) is None

@@ -44,7 +44,16 @@ def get_lateness(temporal):
     if late is None:
         late = arr.get("realtimeAdvertisedLateness")
     return late
-
+def forecast_lateness(temporal):
+    # The board often has a forecast time but no lateness figure
+    for key in ("departure", "arrival"):
+        times = temporal.get(key) or {}
+        sched = times.get("scheduleAdvertised")
+        forecast = times.get("realtimeForecast")
+        if sched and forecast:
+            delay = datetime.fromisoformat(forecast) - datetime.fromisoformat(sched)
+            return round(delay.total_seconds() / 60)
+    return None
 
 def lateness_from_locations(locations):
     # Fallback for when the board sends no lateness: minutes late at the last
@@ -71,7 +80,9 @@ def estimate_trainPosition(svc, token, run_date,now):
     meta = svc.get("scheduleMetadata", {})
     identity = meta.get("identity")
 
-    need_live = get_lateness(svc.get("temporalData", {})) is None
+    reported = svc.get("temporalData", {})
+    need_live = (get_lateness(reported) is None
+                 and forecast_lateness(reported) is None)
     service = get_service_cached(token, identity, run_date, need_live)
 
     locations =service.get("service", {}).get("locations", [])
@@ -99,6 +110,9 @@ def estimate_trainPosition(svc, token, run_date,now):
     lateness = get_lateness(temporal)
     if lateness is None:
         lateness = lateness_from_locations(locations)
+    if lateness is None:
+        # Last choice: a prediction. Trains from Neon have no actual times
+        lateness = forecast_lateness(temporal)
 
     return{
         "uid": identity,
