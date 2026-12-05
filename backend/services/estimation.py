@@ -71,7 +71,8 @@ def estimate_trainPosition(svc, token, run_date,now):
     meta = svc.get("scheduleMetadata", {})
     identity = meta.get("identity")
 
-    service=get_service_cached(token, identity, run_date)
+    need_live = get_lateness(svc.get("temporalData", {})) is None
+    service = get_service_cached(token, identity, run_date, need_live)
 
     locations =service.get("service", {}).get("locations", [])
     snapshots.record(meta, run_date, locations)
@@ -197,7 +198,7 @@ def _last_passed_index(ser, now, stops):
 
 
 def journey_building(token,identity,run_date,now):
-    ser = get_service_cached(token, identity,run_date)
+    ser = get_service_cached(token, identity, run_date, need_live=True)
     locations =ser.get("service", {}).get("locations", [])
     stops=[format_stop(loc) for loc in locations]
     stops =[s for s in stops if s]

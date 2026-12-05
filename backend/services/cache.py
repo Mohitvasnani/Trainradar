@@ -31,15 +31,18 @@ _service_cache = {}
 SERVICE_TTL = 300
 
 
-def get_service_cached(token, identity, run_date):
-    
-    key = (identity, run_date)
-    hit = _service_cache.get(key)
-    if hit and time.time() - hit[0] < SERVICE_TTL:
-        return hit[1]
+def get_service_cached(token, identity, run_date, need_live=False):
+    # A live answer can serve a timetable request, never the other way round
+    keys = [(identity, run_date, True)]
+    if not need_live:
+        keys.append((identity, run_date, False))
+    for key in keys:
+        hit = _service_cache.get(key)
+        if hit and time.time() - hit[0] < SERVICE_TTL:
+            return hit[1]
 
-    data = source.get_service(token, identity, run_date)    
-    _service_cache[key] = (time.time(), data)
+    data = source.get_service(token, identity, run_date, need_live)
+    _service_cache[(identity, run_date, need_live)] = (time.time(), data)
     return data
 
 
@@ -73,8 +76,6 @@ def get_route(crs_a, crs_b):
     track, snap_a, snap_b = route_leg(G, coords, crs_a, crs_b)
     _route_cache[key] = track
     return track
-
-
 def route_cache_size():
     return len(_route_cache)
 def save_route_cache(path=ROUTE_CACHE_PATH):

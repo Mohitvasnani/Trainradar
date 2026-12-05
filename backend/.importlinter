@@ -21,3 +21,4 @@ forbidden_modules =
     app.rtt_client
     rtt_client
     requests
+        services.neon_source

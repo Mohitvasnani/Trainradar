@@ -16,7 +16,7 @@ class TrainSource(Protocol):
 
     def get_board(self, token, crs): ...
 
-    def get_service(self, token, identity, run_date): ...
+    def get_service(self, token, identity, run_date, need_live=False): ...
 
 
 class RttSource:
@@ -27,7 +27,8 @@ class RttSource:
     def get_board(self, token, crs):
         return rtt_client.get_location_board(token, code=crs)
 
-    def get_service(self, token, identity, run_date):
+    def get_service(self, token, identity, run_date, need_live=False):
+        # RTT always has live data, so need_live changes nothing here
         return rtt_client.get_service(
             token, identity=identity, departure_date=run_date)
 
