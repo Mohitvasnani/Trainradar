@@ -85,6 +85,10 @@ def load_service(identity, run_date):
 # does not wait on a timeout in turn
 RETRY_AFTER = 60
 
+# A timetable barely changes in a day. The limit stops memory growing for ever
+KEEP_FOR = 1800
+MAX_KEPT = 500
+
 
 class NeonSource:
     """Timetable from Neon. Anything it cannot answer goes to the fallback."""
@@ -94,6 +98,7 @@ class NeonSource:
         self.load = load
         self.counts = Counter()
         self._down_until = 0
+        self._memory = {}
 
     def get_access_token(self):
         return self.fallback.get_access_token()
@@ -104,6 +109,13 @@ class NeonSource:
     def get_service(self, token, identity, run_date, need_live=False):
         if need_live:
             return self._fall_back("need_live", token, identity, run_date)
+
+        key = (identity, run_date)
+        hit = self._memory.get(key)
+        if hit and time.monotonic() - hit[0] < KEEP_FOR:
+            self.counts["memory"] += 1
+            return hit[1]
+
         if time.monotonic() < self._down_until:
             return self._fall_back("db_down", token, identity, run_date)
 
@@ -119,6 +131,9 @@ class NeonSource:
             return self._fall_back("missing", token, identity, run_date)
 
         self.counts["neon"] += 1
+        if len(self._memory) >= MAX_KEPT:
+            self._memory.clear()
+        self._memory[key] = (time.monotonic(), service)
         return service
 
     def _fall_back(self, reason, token, identity, run_date):

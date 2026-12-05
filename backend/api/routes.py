@@ -1,6 +1,7 @@
 """TrainRadar API routes."""
 
 from datetime import datetime, date
+from services.source import source
 from flask import Blueprint, jsonify
 from services import state, auth, cache, estimation
 from zoneinfo import ZoneInfo
@@ -17,12 +18,17 @@ def home():
 
 @bp.get("/api/status")
 def status():
-    return jsonify({
+    body = {
         "status": "ok",
         "graphLoaded": state.graph_loaded(),
         "routesCached": cache.route_cache_size(),
         "coverage": state.CORRIDOR_STATIONS,
-    })
+    }
+    # Only the Neon source counts, so this is absent while it is off
+    counts = getattr(source, "counts", None)
+    if counts is not None:
+        body["timetableCounts"] = dict(counts)
+    return jsonify(body)
 
 
 @bp.get("/api/departures/<crs>")

@@ -6,8 +6,10 @@ provider (SCHEDULE in Postgres, then Network Rail movements) is another class
 with the same three methods.
 """
 
+import os
 from typing import Protocol
 
+from services.neon_source import NeonSource
 import rtt_client
 
 
@@ -33,4 +35,11 @@ class RttSource:
             token, identity=identity, departure_date=run_date)
 
 
-source: TrainSource = RttSource()
+def build_source():
+    # SCHEDULE_SOURCE=neon switches Neon on. Anything else stays on RTT
+    if os.getenv("SCHEDULE_SOURCE", "").strip().lower() == "neon":
+        return NeonSource(RttSource())
+    return RttSource()
+
+
+source: TrainSource = build_source()

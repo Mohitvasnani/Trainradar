@@ -69,3 +69,12 @@ def test_leaves_a_failing_database_alone():
     assert ask(source) == "rtt"
     assert len(tries) == 1
     assert source.counts == {"db_error": 1, "db_down": 1}
+
+
+def test_second_request_comes_from_memory():
+    reads = []
+    source = NeonSource(FakeRtt(), load=lambda *a: reads.append(1) or "neon")
+    assert ask(source) == "neon"
+    assert ask(source) == "neon"
+    assert len(reads) == 1
+    assert source.counts == {"neon": 1, "memory": 1}

@@ -11,4 +11,6 @@ sys.path.insert(0, str(APP_DIR))
 # Tests must never write to the real database. An empty value also stops
 # load_dotenv from filling it in from .env
 os.environ["DATABASE_URL"] = ""
+# Tests choose their own source, whatever .env says
+os.environ["SCHEDULE_SOURCE"] = "rtt"
 
